@@ -1,0 +1,44 @@
+{
+  "name": "pixelmart-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PixelMart REST API - multi-vendor digital product marketplace",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "db:memory": "node src/scripts/dev-mongo.js"
+  },
+  "keywords": [
+    "marketplace",
+    "digital-products",
+    "express",
+    "mongodb"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "better-auth": "^1.7.31",
+    "cloudinary": "^2.12.0",
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "stripe": "^23.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
+  }
+}
