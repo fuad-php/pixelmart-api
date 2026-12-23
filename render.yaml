@@ -1,0 +1,55 @@
+# Render Blueprint — PixelMart API (Express 5 + MongoDB Atlas)
+# Create a Blueprint from this repo, then fill in the secret env vars in the Render dashboard.
+services:
+  - type: web
+    name: pixelmart-api
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm ci
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: pixelmart
+      # Comma separated list of allowed browser origins, e.g. https://pixelmart.vercel.app
+      - key: CLIENT_URL
+        sync: false
+      # Same value as the client's BETTER_AUTH_URL (JWT issuer + audience, JWKS base URL)
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.5-flash
+      - key: GEMINI_API_VERSION
+        value: v1beta
+      - key: PLATFORM_COMMISSION_RATE
+        value: "0.10"
+      - key: FILE_SIGNING_SECRET
+        sync: false
+      - key: RATE_LIMIT_MAX
+        value: "600"
+      - key: ALLOW_PROD_SEED
+        value: "false"
