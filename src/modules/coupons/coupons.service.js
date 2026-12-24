@@ -50,9 +50,13 @@ export const incrementCouponUsage = async (code, userId) => {
   await mutatePlatform((platform) => {
     const coupon = findCoupon(platform.coupons, code);
     if (!coupon) return;
+    const usedBy = Array.isArray(coupon.usedBy) ? coupon.usedBy : [];
+    const buyerId = String(userId);
+    // Idempotent per buyer: a webhook/verify retry or duplicate finalize must not count twice.
+    if (usedBy.includes(buyerId)) return;
+    usedBy.push(buyerId);
+    coupon.usedBy = usedBy;
     coupon.usedCount = (coupon.usedCount || 0) + 1;
-    coupon.usedBy = Array.isArray(coupon.usedBy) ? coupon.usedBy : [];
-    if (!coupon.usedBy.includes(String(userId))) coupon.usedBy.push(String(userId));
   });
 };
 

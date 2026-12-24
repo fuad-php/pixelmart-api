@@ -55,6 +55,7 @@ const orderSchema = new Schema(
     stripeSessionId: { type: String, default: null },
     paymentIntentId: { type: String, default: null },
     paidAt: { type: Date, default: null },
+    salesAppliedAt: { type: Date, default: null },
     failureReason: { type: String, default: '' },
   },
   { timestamps: true },
