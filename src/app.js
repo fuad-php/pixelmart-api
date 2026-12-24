@@ -5,7 +5,7 @@ import compression from 'compression';
 import morgan from 'morgan';
 
 import { env, features, envWarnings } from './config/env.js';
-import { dbState } from './config/db.js';
+import { dbState, ensureDB } from './config/db.js';
 import { globalLimiter } from './middlewares/rateLimit.js';
 import { errorHandler } from './middlewares/error.js';
 import { ApiError } from './utils/ApiError.js';
@@ -29,6 +29,17 @@ import { contactRouter } from './modules/contact/contact.routes.js';
 
 export const createApp = () => {
   const app = express();
+
+  // Lazily connect on first request (needed on serverless/Vercel where there is no boot phase).
+  const requireDB = async (_req, _res, next) => {
+    try {
+      await ensureDB();
+      next();
+    } catch (error) {
+      console.error('[db] request connection failed:', error?.message);
+      next(ApiError.unavailable('Database is temporarily unavailable. Please try again.', 'DB_UNAVAILABLE'));
+    }
+  };
 
   app.disable('x-powered-by');
   // Render/Vercel terminate TLS in front of the app; trust the first proxy for correct IPs + rate limiting.
@@ -56,6 +67,7 @@ export const createApp = () => {
   app.post(
     '/api/payments/webhook',
     express.raw({ type: 'application/json', limit: '1mb' }),
+    requireDB,
     stripeWebhookHandler,
   );
 
@@ -63,7 +75,12 @@ export const createApp = () => {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   // ── Health check (also used by uptime pings to avoid cold starts) ────
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await ensureDB();
+    } catch (error) {
+      console.error('[db] health check connection failed:', error?.message);
+    }
     const db = dbState();
     const healthy = db === 'connected';
     res.status(healthy ? 200 : 503).json({
@@ -92,6 +109,7 @@ export const createApp = () => {
   });
 
   app.use('/api', globalLimiter);
+  app.use('/api', requireDB);
 
   // ── Public ───────────────────────────────────────────────────────────
   app.use('/api/home', homeRouter);
@@ -139,4 +157,8 @@ export const createApp = () => {
   return app;
 };
 
-export default createApp;
+// Default-export a real Express app instance so Vercel's Express integration can use it
+// directly as the request handler. `createApp` stays available for tests/local tooling.
+const app = createApp();
+
+export default app;

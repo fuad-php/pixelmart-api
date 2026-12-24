@@ -1,4 +1,4 @@
-import { createApp } from './app.js';
+import app from './app.js';
 import { env, envWarnings } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { warmUpJwks } from './middlewares/auth.js';
@@ -6,8 +6,6 @@ import { warmUpJwks } from './middlewares/auth.js';
 const RETRY_INTERVAL_MS = 15_000;
 
 const start = async () => {
-  const app = createApp();
-
   let connected = false;
   try {
     await connectDB();
@@ -55,4 +53,10 @@ const start = async () => {
   });
 };
 
-start();
+// On Vercel the exported Express app handles requests (see src/app.js); only start a
+// long-running listener locally or on traditional hosts such as Render.
+if (!process.env.VERCEL) {
+  start();
+}
+
+export default app;
